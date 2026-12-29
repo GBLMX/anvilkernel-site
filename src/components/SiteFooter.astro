@@ -1,5 +1,5 @@
 ---
-import { SITE } from "../data/site";
+import { repoDoc, SITE } from "../data/site";
 
 interface Props {
   icp?: string;
@@ -9,12 +9,37 @@ const { icp = "" } = Astro.props;
 ---
 
 <footer class="av-footer">
-  <div class="av-wrap av-footer-inner">
-    <span>{SITE.name} · {SITE.phase} · {SITE.versionLabel}</span>
-    <span>
-      <a href={SITE.url}>{SITE.url.replace("https://", "")}</a>
-      {icp && <> · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{icp}</a></>}
-      {" · "}<a href={SITE.repo} target="_blank" rel="noopener">GitHub</a>
-    </span>
+  <div class="av-wrap">
+    <div class="av-footer-grid">
+      <div class="av-footer-brand">
+        <a class="av-brand" href="/" aria-label="Anvil 首页">
+          <img class="av-mark" src="/assets/anvil-icon.svg" width="26" height="26" alt="" />
+          <span class="av-brand-name">anvil</span>
+        </a>
+        <p>{SITE.description}</p>
+        <span class="av-footer-meta">{SITE.versionLabel}</span>
+      </div>
+      <div class="av-footer-col">
+        <h3>项目</h3>
+        <a href="/install">安装</a>
+        <a href="/docs">文档入口</a>
+        <a href="/releases">版本状态</a>
+        <a href="/plugins">插件与信任</a>
+      </div>
+      <div class="av-footer-col">
+        <h3>仓库与规范</h3>
+        <a href={SITE.repo} target="_blank" rel="noopener">GitHub 源码 ↗</a>
+        <a href={repoDoc("CHANGELOG.md")} target="_blank" rel="noopener">CHANGELOG ↗</a>
+        <a href={repoDoc("SECURITY.md")} target="_blank" rel="noopener">安全策略 ↗</a>
+        <a href={repoDoc("docs/src/ROADMAP.md")} target="_blank" rel="noopener">Roadmap ↗</a>
+      </div>
+    </div>
+    <div class="av-footer-bottom">
+      <span>MIT OR Apache-2.0 · Linux-first</span>
+      <span>
+        {icp && <><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{icp}</a> · </>}
+        <a href={SITE.url}>anvilkernel.com</a>
+      </span>
+    </div>
   </div>
 </footer>

@@ -1,84 +1,86 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { SITE } from "../data/site";
+import { repoDoc, SITE } from "../data/site";
 ---
 
 <BaseLayout
   title="插件"
-  description="Anvil 插件当前状态：本地安装可用，市场未开放，以及同意、沙箱和撤销边界。"
+  description="Anvil 插件模型：本地包安装与显式启用、独立沙箱进程边界、以及插件商店未开放的原因。"
 >
   <div class="av-wrap av-page">
+    <nav class="av-crumb" aria-label="面包屑"><a href="/">首页</a><span>/</span><span>插件</span></nav>
     <header class="av-page-hero">
-      <p class="av-eyebrow">插件 · {SITE.phase}</p>
-      <h1>本地可用。<br />市场未开放。</h1>
+      <p class="av-eyebrow">Plugins &amp; Trust</p>
+      <h1>插件跑在沙箱里，<br />信任不能靠签名一句话。</h1>
       <p>
-        当前没有插件商店、下载量、评分或一键安装。只有本地包安装和显式启用。
-        没有 signed index、consent、revocation 和 provenance，商店就只是一个
-        不安全的下载器。
+        Anvil 的 Luau 插件运行在独立进程宿主中，不在编辑器进程内加载。当前支持本地安装与官方随附包导入；面向公网的插件商店与平台扩展属于当前非目标。
       </p>
       <div class="av-badges">
-        <span class="av-badge">本地安装</span>
-        <span class="av-badge">市场未开放</span>
-        <span class="av-badge">Luau 宿主</span>
-        <span class="av-badge">独立进程</span>
+        <span class="av-badge av-badge-ok">API v1 冻结</span>
+        <span class="av-badge">独立进程 Luau 宿主</span>
+        <span class="av-badge">Landlock · seccomp · cgroup v2</span>
+        <span class="av-badge av-badge-warn">插件商店未开放</span>
       </div>
     </header>
 
     <div class="av-prose">
-      <h2>当前可用</h2>
-      <p>从本地文件或 URL 安装，然后显式启用。插件包不会被自动激活。</p>
-      <pre class="av-code">:pkg install-file /path/to/plugin
-:pkg install https://example.invalid/plugin
+      <h2>当前可用的安装方式</h2>
+      <p>
+        插件通过显式命令从本地包或 URL 安装，安装后仍需手动启用；包不会自行获得后台激活权限。
+      </p>
+      <div class="av-codeblock">
+        <div class="av-codebar">
+          <span class="av-codebar-title">Anvil Ex 命令</span>
+        </div>
+        <pre class="av-code">:pkg install-file /path/to/plugin
 :pkg list
 :pkg enable &lt;id&gt;</pre>
+      </div>
       <p>
-        官方插件源随发布布局分发到 <code>share/anvil/official/plugins</code>。如果存在已签名包，
-        安装器会运行 <code>anvil-gateway -install-bundled</code>；随附源只是只读回退，
-        同一 ID 的受管包优先。
+        官方随附插件源（如 <code>trim-whitespace</code>）在发布布局中放在 <code>share/anvil/official/plugins</code>。
+        当布局带有签名包时，安装器会运行 <code>anvil-gateway -install-bundled</code> 导入受管存储。受管包优先于同名只读源码回退，具体规则见
+        <a href={repoDoc("docs/src/package-store.md")} target="_blank" rel="noopener">包存储文档 ↗</a>。
       </p>
 
-      <h2>为什么还没有商店</h2>
-      <p>一个安全的插件市场至少需要以下链路同时成立：</p>
+      <h2>每个组件处在哪个信任域</h2>
+      <div class="av-table-wrap">
+        <table class="av-table">
+          <thead>
+            <tr><th>组件</th><th>信任级别</th><th>边界与约束</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Rust 编辑器内核</td><td>可信代码</td><td>编译进发行版；无稳定动态 Rust ABI，不加载外部原生模块。</td></tr>
+            <tr><td>Go 策略网关</td><td>每会话受信本机服务</td><td>校验工作区路径、fs 权限与 execpolicy argv 白名单；它本身不是插件沙箱。</td></tr>
+            <tr><td><code>anvil-exec-runner</code></td><td>受限外部命令执行器</td><td>通过 sys.exec 调起，施加 Landlock 与 seccomp；需要写权限的子命令显式声明。</td></tr>
+            <tr><td>Luau 插件宿主</td><td>不可信 · 沙箱进程</td><td>独立进程；Landlock、seccomp、cgroup v2 资源限额与编辑器 RPC 代理。</td></tr>
+            <tr><td>LSP / DAP 外部工具</td><td>受信任外部进程</td><td>由用户在受信工作区显式配置启动，不属于插件沙箱内组件。</td></tr>
+            <tr><td>本地控制 socket</td><td>同 UID 本地边界</td><td>用于同机控制与 CLI，不是跨用户或公网认证边界。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="av-note">
+        <strong>失败关闭原则：</strong>插件宿主启动需要委派的 cgroup v2 根；条件不满足时拒绝启动并关闭宿主，而不是静默退化为无资源限制的进程。
+      </div>
+
+      <h2>为什么现在不做插件商店</h2>
+      <p>“包已签名”只证明包来自某把私钥，并不证明发布者善意或权限合理。一个负责任的公开市场至少还要补齐以下四件事：</p>
       <ul>
-        <li><strong>签名索引：</strong>包 ID、版本、摘要和发布者身份可验证。</li>
-        <li><strong>同意：</strong>用户看到权限、文件和进程边界后再授权。</li>
-        <li><strong>撤销：</strong>发布者或审核方能撤销恶意版本，客户端能失效缓存。</li>
-        <li><strong>来源证明：</strong>能追溯构建输入和发布流程。</li>
+        <li><strong>签名索引：</strong>包 ID、版本、摘要与发布者身份的索引本身可验证、不可篡改。</li>
+        <li><strong>权限同意：</strong>安装与升级前向用户清晰展示申请的 <code>fs.*</code>、<code>sys.exec</code>、网络等权限。</li>
+        <li><strong>撤销机制：</strong>密钥泄露或恶意版本发布时，客户端能获取撤销列表并让已安装版本失效。</li>
+        <li><strong>治理与来源证明：</strong>可审计的构建来源、发布者身份和平台风控策略。</li>
       </ul>
       <p>
-        这些条件尚未完成。因此当前不做商品列表、下载量、评分或安装按钮。
-        市场 UI 会等信任链完成后再做，而不是先做商店再补安全。
+        核心发布侧已率先落地离线硬件签名与 GitHub provenance（见 <a href="/releases">发布状态</a>），但面向第三方商店的索引治理与撤销分发仍按 ADR 门槛推迟。
+        现阶段与其做一个不安全的商店，不如把本地安装和沙箱边界打磨扎实。
       </p>
-
-      <h2>信任模型</h2>
-      <table class="av-table">
-        <thead>
-          <tr><th>组件</th><th>信任级别</th><th>边界</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Rust 编辑器</td><td>可信内核代码</td><td>编译进发行版；没有稳定 Rust ABI。</td></tr>
-          <tr><td>Go 网关</td><td>可信本机服务</td><td>每会话启动；工作区路径约束和权限检查，不是插件沙箱。</td></tr>
-          <tr><td>插件宿主</td><td>不可信</td><td>独立进程；Landlock、seccomp、cgroup 和编辑器 RPC 代理。</td></tr>
-          <tr><td>LSP 服务器</td><td>受信任外部工具</td><td>不是 Anvil 沙箱内的插件。</td></tr>
-          <tr><td>控制 socket</td><td>同 UID 本地</td><td>不是跨用户认证边界。</td></tr>
-        </tbody>
-      </table>
-      <p>
-        有效签名不等于可信。发布者身份、权限审查、撤销和版本固定仍然需要；
-        不要因为包“已签名”就跳过同意。
-      </p>
-
-      <div class="av-note">
-        插件不在编辑器进程内加载。宿主启动需要委派的 cgroup v2 根；缺少时失败并
-        关闭，而不是无限制运行。
-      </div>
 
       <h2>继续阅读</h2>
       <ul class="av-link-list">
-        <li><a href="https://github.com/GBLMX/Anvil/blob/main/docs/threat-model.md" target="_blank" rel="noopener">威胁模型 <small>网关、插件宿主、控制 socket 和 LSP</small></a></li>
-        <li><a href="https://github.com/GBLMX/Anvil/blob/main/docs/adr/0021-plugin-isolation.md" target="_blank" rel="noopener">ADR-0021 插件隔离 <small>进程和沙箱边界</small></a></li>
-        <li><a href="https://github.com/GBLMX/Anvil/blob/main/docs/adr/0058-sandbox-capability-profiles-and-trust-boundaries.md" target="_blank" rel="noopener">ADR-0058 沙箱能力与信任边界 <small>profile 和权限</small></a></li>
-        <li><a href="https://github.com/GBLMX/Anvil/blob/main/docs/0.6.1-package-store-plan.md" target="_blank" rel="noopener">包存储计划 <small>安装、启用、禁用和升级</small></a></li>
+        <li><a href={repoDoc("docs/src/threat-model.md")} target="_blank" rel="noopener">威胁模型 <small>网关、插件宿主、控制 socket 与外部工具</small></a></li>
+        <li><a href={repoDoc("docs/src/adr/0021-signed-plugin-index.md")} target="_blank" rel="noopener">ADR-0021 签名插件索引 ↗ <small>签名与信任决策</small></a></li>
+        <li><a href={repoDoc("docs/src/adr/0058-sandbox-capability-profiles-and-trust-boundaries.md")} target="_blank" rel="noopener">ADR-0058 沙箱能力与信任边界 ↗ <small>profile 与权限划分</small></a></li>
+        <li><a href={repoDoc("SECURITY.md")} target="_blank" rel="noopener">安全报告策略 <small>漏洞披露与响应边界</small></a></li>
       </ul>
     </div>
   </div>

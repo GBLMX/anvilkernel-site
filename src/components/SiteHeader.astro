@@ -9,20 +9,28 @@ const isActive = (href: string) =>
 <header class="av-nav">
   <div class="av-wrap av-nav-inner">
     <a class="av-brand" href="/" aria-label="Anvil 首页">
-      <img class="av-mark" src="/assets/anvil-icon.svg" width="30" height="30" alt="" />
-      <span>anvil <small>/ anvilkernel</small></span>
+      <img class="av-mark" src="/assets/anvil-icon.svg" width="28" height="28" alt="" />
+      <span class="av-brand-name">anvil</span>
+      <span class="av-brand-domain">/ anvilkernel</span>
     </a>
     <nav class="av-links" aria-label="项目导航">
       {NAV.map((item) => (
         <a
           href={item.href}
-          class:list={{ "av-nav-priority": item.href === "/install" }}
           aria-current={isActive(item.href) ? "page" : undefined}
         >
           {item.label}
         </a>
       ))}
-      <a class="av-github" href={SITE.repo} target="_blank" rel="noopener">GitHub ↗</a>
     </nav>
+    <div class="av-nav-actions">
+      <a class="av-nav-ver" href="/releases" aria-label={`当前版本 v${SITE.version}`}>v{SITE.version}</a>
+      <a class="av-github" href={SITE.repo} target="_blank" rel="noopener" aria-label="Anvil GitHub 仓库（新窗口打开）">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" />
+        </svg>
+        <span>GitHub</span>
+      </a>
+    </div>
   </div>
 </header>

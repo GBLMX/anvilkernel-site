@@ -1,229 +1,348 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { SITE } from "../data/site";
+import CopyButton from "../components/CopyButton.astro";
+import { RELEASES, repoDoc, SITE } from "../data/site";
 ---
 
 <BaseLayout title={SITE.name} description={SITE.description}>
   <section class="av-hero">
     <div class="av-wrap av-hero-grid">
       <div>
-        <p class="av-kicker">{SITE.phase} · {SITE.versionLabel}</p>
-        <h1>Anvil<span>.</span><br />在编辑器之上构建。</h1>
-        <p class="av-lede">
-          Linux 优先的终端编辑器：选择优先的 Rust 内核、按会话隔离的
-          Go 策略网关，以及独立运行的 Luau 插件宿主。仍处于 pre-alpha，
-          但模块边界已经明确。
-        </p>
-        <div class="av-badges" aria-label="项目状态">
-          <span class="av-badge">源码构建优先</span>
-          <span class="av-badge">Linux 优先</span>
-          <span class="av-badge">插件市场未开放</span>
+        <div class="av-kicker-row">
+          <a class="av-status-pill" href="/releases"><span class="av-status-dot"></span>v{SITE.version} 已发布</a>
+          <span class="av-kicker-meta">2026-12-08 · 离线签名 · Linux x86_64</span>
         </div>
+        <h1>选择优先的内核，<br /><span class="av-copper">边界分明</span>的编辑器。</h1>
+        <p class="av-lede">
+          Anvil 是具备 IDE 深度的 Linux 终端编辑器：Rust 内核处理文本与选择，
+          Go 网关按会话约束系统访问，Luau 插件在独立沙箱中运行。
+        </p>
         <div class="av-actions">
-          <a class="av-btn av-btn-primary" href="/install">安装 Anvil</a>
-          <a class="av-btn" href="/docs">阅读文档</a>
-          <a class="av-btn" href={SITE.repo} target="_blank" rel="noopener">阅读源码 ↗</a>
+          <a class="av-btn av-btn-primary" href="/install">下载与安装 v{SITE.version}</a>
+          <a class="av-btn" href="/install#source">从源码构建</a>
+          <a class="av-btn av-btn-ghost" href={SITE.repo} target="_blank" rel="noopener">阅读源码 ↗</a>
+        </div>
+        <div class="av-inline-cmd">
+          <code id="hero-doctor-cmd" class="av-prompt">anvil doctor --profile installed</code>
+          <CopyButton target="hero-doctor-cmd" label="复制诊断命令" />
         </div>
       </div>
 
-      <figure class="av-demo">
-        <video
-          controls
-          preload="none"
-          playsinline
-          poster="/assets/anvil-demo-poster.webp"
-          width="1200"
-          height="760"
-          aria-label="Anvil 终端演示：打开 Makefile、搜索、编辑并保存"
-        >
-          <source src="/assets/anvil-demo.webm" type="video/webm" />
-          <source src="/assets/anvil-demo.mp4" type="video/mp4" />
-          您的浏览器不支持视频播放。
-        </video>
-        <figcaption>
-          <span>真实终端演示 · 9 秒 · 点击播放</span>
-          <a href="/install">构建并试用 →</a>
-        </figcaption>
-      </figure>
+      <div class="av-workbench">
+        <div class="av-wb-bar" aria-hidden="true">
+          <div class="av-wb-dots"><i></i><i></i><i></i></div>
+          <div class="av-wb-tabs">
+            <span class="av-wb-tab av-wb-tab-active">Makefile</span>
+            <span class="av-wb-tab">workspace</span>
+            <span class="av-wb-tab">git-diff</span>
+          </div>
+          <span class="av-wb-repo">anvil · session</span>
+        </div>
+        <figure class="av-demo">
+          <video
+            controls
+            preload="none"
+            playsinline
+            poster="/assets/anvil-demo-poster.webp"
+            width="1200"
+            height="760"
+            aria-label="Anvil 终端演示：打开 Makefile、搜索、编辑并保存"
+          >
+            <source src="/assets/anvil-demo.webm" type="video/webm" />
+            <source src="/assets/anvil-demo.mp4" type="video/mp4" />
+            您的浏览器不支持视频播放。
+          </video>
+        </figure>
+        <div class="av-wb-status">
+          <span class="av-wb-status-left"><span class="av-mode-badge">NOR</span><span>真实终端录屏 · 9 秒 · 点击播放</span></span>
+          <a href="/install">安装并试用 →</a>
+        </div>
+      </div>
     </div>
   </section>
 
   <section class="av-strip" aria-label="项目事实">
     <div class="av-wrap av-strip-inner">
-      <div class="av-strip-item"><small>内核</small><strong>选择优先 <em>Rust</em></strong></div>
-      <div class="av-strip-item"><small>策略</small><strong>按会话 <em>Go</em> 网关</strong></div>
-      <div class="av-strip-item"><small>插件</small><strong>不可信 <em>宿主</em></strong></div>
-      <div class="av-strip-item"><small>许可</small><strong>MIT / Apache-2.0</strong></div>
+      <div class="av-strip-item"><small>Kernel</small><strong>选择优先 <span>Rust</span></strong></div>
+      <div class="av-strip-item"><small>Policy</small><strong>按会话 <span>Go 网关</span></strong></div>
+      <div class="av-strip-item"><small>Sandbox</small><strong><span>Luau</span> 独立宿主</strong></div>
+      <div class="av-strip-item"><small>License</small><strong>MIT / Apache-2.0</strong></div>
     </div>
   </section>
 
-  <section class="av-section" id="architecture">
+  <section class="av-section" id="capabilities">
     <div class="av-wrap">
       <div class="av-section-head">
         <div>
-          <p class="av-eyebrow">01 · 架构</p>
-          <h2>把编辑器<br />与权限分开。</h2>
+          <p class="av-eyebrow">01 / Capabilities</p>
+          <h2>日常编码闭环，<br />不靠功能数量凑数。</h2>
         </div>
         <p>
-          网关不是沙箱，插件宿主才是。编辑器负责文本与选择，网关负责
-          系统策略；两者都不持有对方的内部状态。
+          不追求 GUI、AI 或主题数量上的对标。Anvil 按
+          <a href={repoDoc("docs/src/adr/0089-feature-maturity-targets-and-anvil-positioning.md")} target="_blank" rel="noopener">ADR-0089 成熟度记分卡</a>
+          检验每个区域是否经得起日常使用。
+        </p>
+      </div>
+
+      <div class="av-bento">
+        <article class="av-b-card av-b-wide">
+          <div class="av-b-top">
+            <span class="av-card-icon" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m8 6-6 6 6 6M16 6l6 6-6 6M14 4l-4 16" /></svg>
+            </span>
+            <span class="av-b-tag">Language Intelligence</span>
+          </div>
+          <h3>LSP 主路径与统一编辑引擎</h3>
+          <p>
+            诊断、补全（含文档 resolve 与 snippet）、定义/引用/实现跳转、重命名、代码操作、格式化、折叠与语义高亮。
+            所有跨文件编辑统一经过带文档版本与缓冲 revision 校验的 <code>WorkspaceEdit</code> 引擎：未打开的文件保持后台缓冲，不会擅自写盘。
+          </p>
+          <div class="av-chip-row">
+            <span class="av-chip">Completion</span>
+            <span class="av-chip">Rename / prepareRename</span>
+            <span class="av-chip">Code Action</span>
+            <span class="av-chip">Inlay Hints</span>
+            <span class="av-chip">Call Hierarchy</span>
+            <span class="av-chip">Folding</span>
+          </div>
+          <div class="av-b-note">
+            <strong>0.9.x 推进中：</strong>organize-imports / fix-all、选区扩缩、类型层级与区间格式化已在开发线验证，合并与发布进度以主线为准。
+          </div>
+        </article>
+
+        <article class="av-b-card">
+          <div class="av-b-top">
+            <span class="av-card-icon" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="6" r="3" /><path d="M6 9v6M18 9a9 9 0 0 1-9 9" /></svg>
+            </span>
+            <span class="av-b-tag">Git Workflow</span>
+          </div>
+          <h3>细粒度 Git 处理</h3>
+          <p>
+            hunk 级暂存（经网关安全补丁策略写入 index）、工作区 diff 视图、行级 blame，以及 base/ours/theirs 三方预览与冲突解决。
+          </p>
+          <div class="av-chip-row">
+            <span class="av-chip">Hunk Stage</span>
+            <span class="av-chip">Blame</span>
+            <span class="av-chip">Conflict 3-way</span>
+          </div>
+          <a class="av-card-more" href="/releases">本地提交与分支工作流见 0.9.x 方向 →</a>
+        </article>
+
+        <article class="av-b-card">
+          <div class="av-b-top">
+            <span class="av-card-icon" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m4 17 6-6-6-6M12 19h8" /></svg>
+            </span>
+            <span class="av-b-tag">Automation</span>
+          </div>
+          <h3>可编程的控制面</h3>
+          <p>
+            <code>anvil-ctl</code> 提供带 revision 检查的编辑与机器可读 JSON；<code>anvil-mcp</code>、<code>doctor</code> 和只读 <code>setup check/plan</code> 让外部工具链可审计地接入。
+          </p>
+          <a class="av-card-more" href="/docs">查看控制与配置入口 →</a>
+        </article>
+
+        <article class="av-b-card">
+          <div class="av-b-top">
+            <span class="av-card-icon" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></svg>
+            </span>
+            <span class="av-b-tag">Distribution</span>
+          </div>
+          <h3>发行版而非单一成品</h3>
+          <p>
+            标准版只是官方组合之一。契约 v1 与 <code>anvil-distro-minimal</code> 示例证明第三方可以组合内核、界面与受信 Rust 模块，而不必分叉核心。
+          </p>
+          <a class="av-card-more" href={repoDoc("docs/src/modules.md")} target="_blank" rel="noopener">模块与组合文档 ↗</a>
+        </article>
+
+        <article class="av-b-card">
+          <div class="av-b-top">
+            <span class="av-card-icon" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="m9 12 2 2 4-4" /></svg>
+            </span>
+            <span class="av-b-tag">Sandboxing</span>
+          </div>
+          <h3>执行与权限分层</h3>
+          <p>
+            网关校验路径与能力，<code>anvil-exec-runner</code> 施加 Landlock 与 seccomp；插件宿主在独立进程里运行 Luau，并受 cgroup v2 限额约束。
+          </p>
+          <a class="av-card-more" href="#architecture">看三进程架构 →</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="av-section av-section-alt" id="architecture">
+    <div class="av-wrap">
+      <div class="av-section-head">
+        <div>
+          <p class="av-eyebrow">02 / Architecture</p>
+          <h2>把编辑器与权限，<br />放在不同进程里。</h2>
+        </div>
+        <p>
+          网关不是沙箱，编辑器也不直接信任插件。每个进程只持有自己的内部状态，跨进程请求走显式协议和最小能力令牌。
         </p>
       </div>
 
       <div class="av-arch" aria-label="Anvil 进程架构">
-        <div class="av-node">
-          <small>可信</small>
-          <strong>Rust 编辑器</strong>
-          <p>PieceTable · 选择 · 视图 · 快照 · 命令</p>
+        <div class="av-arch-grid">
+          <div class="av-arch-col" data-trust="trusted">
+            <div class="av-arch-head"><span class="av-arch-trust">Trusted · In-process</span><span class="av-arch-lang">Rust</span></div>
+            <h3>编辑器内核与 TUI</h3>
+            <p class="av-arch-sub">anvil · anvil-tui · anvil-editor</p>
+            <ul class="av-arch-list">
+              <li>PieceTable 文本、多选与撤销事务</li>
+              <li>LSP 客户端与 DAP 调试会话</li>
+              <li>命令路由、快照与视图渲染</li>
+            </ul>
+          </div>
+
+          <div class="av-arch-connector" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
+            <span>Unix socket<br />能力令牌</span>
+          </div>
+
+          <div class="av-arch-col" data-trust="trusted">
+            <div class="av-arch-head"><span class="av-arch-trust">Per-session · Policy</span><span class="av-arch-lang">Go</span></div>
+            <h3>策略网关与执行器</h3>
+            <p class="av-arch-sub">anvil-gateway · anvil-exec-runner</p>
+            <ul class="av-arch-list">
+              <li><code>openat2</code> 工作区路径约束</li>
+              <li><code>execpolicy</code> argv 白名单校验</li>
+              <li>执行时施加 Landlock / seccomp</li>
+            </ul>
+          </div>
+
+          <div class="av-arch-connector" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
+            <span>受监督<br />进程边界</span>
+          </div>
+
+          <div class="av-arch-col" data-trust="untrusted">
+            <div class="av-arch-head"><span class="av-arch-trust">Untrusted · Sandboxed</span><span class="av-arch-lang">Luau</span></div>
+            <h3>插件宿主</h3>
+            <p class="av-arch-sub">anvil-plugin-host · HostSession</p>
+            <ul class="av-arch-list">
+              <li>独立进程加载，不在编辑器内运行</li>
+              <li>Landlock / seccomp / cgroup v2</li>
+              <li>经编辑器 RPC 代理做受控请求</li>
+            </ul>
+          </div>
         </div>
-        <div class="av-arrow" aria-hidden="true">→</div>
-        <div class="av-node">
-          <small>按会话</small>
-          <strong>Go 网关</strong>
-          <p>openat2 · 抓取策略 · 执行策略 · 能力令牌</p>
+      </div>
+
+      <div class="av-arch-notes">
+        <div class="av-arch-note">
+          <strong>网关 ≠ 沙箱</strong>
+          <p>网关负责工作区路径与 <code>fs.*</code> 权限判断，并代理策略内请求；真正限制外部命令文件/系统调用的是 exec-runner。</p>
         </div>
-        <div class="av-arrow" aria-hidden="true">→</div>
-        <div class="av-node">
-          <small>不可信</small>
-          <strong>插件宿主</strong>
-          <p>Luau 宿主 · Landlock · seccomp · cgroup · 编辑器 RPC 代理</p>
+        <div class="av-arch-note">
+          <strong>失败关闭（fail-closed）</strong>
+          <p>插件宿主需要委派的 cgroup v2 根；缺少限额条件时启动失败并关闭，而不是退化为无限制运行。</p>
+        </div>
+        <div class="av-arch-note">
+          <strong>语言服务器不在插件沙箱内</strong>
+          <p>rust-analyzer、gopls 等是受信任的外部工具进程，不随 Anvil 分发；用 <code>anvil doctor</code> 查看本机解析状态。</p>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="av-section">
-    <div class="av-wrap">
-      <div class="av-section-head">
-        <div>
-          <p class="av-eyebrow">02 · 组成</p>
-          <h2>一个更少假设的<br />编辑器内核。</h2>
+  <section class="av-section" id="maturity">
+    <div class="av-wrap av-split">
+      <div class="av-release-card">
+        <div class="av-release-top">
+          <span class="av-release-ver">v{SITE.version}</span>
+          <span class="av-badge av-badge-ok">已发布 · 2026-12-08</span>
         </div>
-      </div>
-      <div class="av-cards">
-        <article class="av-card">
-          <span class="n">01</span>
-          <h3>选择优先内核</h3>
-          <p>每个动作都有明确目标。光标是空选择，多光标不是独立模式。</p>
-        </article>
-        <article class="av-card">
-          <span class="n">02</span>
-          <h3>Go 策略网关</h3>
-          <p><code>openat2</code> 工作区解析、DNS 固定抓取、沙箱执行，以及按会话授予能力。</p>
-        </article>
-        <article class="av-card">
-          <span class="n">03</span>
-          <h3>进程隔离</h3>
-          <p>Luau 运行在独立宿主中，激活必须显式确认。编辑器 RPC 代理已接通。</p>
-        </article>
-        <article class="av-card">
-          <span class="n">04</span>
-          <h3>可替换的 LSP</h3>
-          <p>诊断、补全、悬停、定义、重命名、代码操作、格式化和符号，作为独立层接入。</p>
-        </article>
-        <article class="av-card">
-          <span class="n">05</span>
-          <h3>终端原生</h3>
-          <p>Ratatui/crossterm、垂直分屏、模糊文件查找、文件树和脏区重绘。</p>
-        </article>
-        <article class="av-card">
-          <span class="n">06</span>
-          <h3>发行版边界</h3>
-          <p>标准版只是其中一种组合；契约 v1 与 <code>anvil-distro-minimal</code> 证明第三方可以组合而不必分叉内核。</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="av-section" id="status">
-    <div class="av-wrap av-roadmap">
-      <div>
-        <p class="av-eyebrow">03 · 当前状态</p>
-        <h2>Pre-alpha，<br />边界已经明确。</h2>
+        <h3>可下载、可验签的官方构建。</h3>
         <p>
-          Anvil 还不是 Helix 或 Vim 的直接替代品。内核、网关和沙箱已经
-          落地；标准版与第三方发行版接口仍在抽取中。
+          v0.8.0 提供 Linux x86_64 发布 tarball、离线签名的校验清单、SPDX SBOM 与 GitHub 构建来源证明。发布流程在干净环境跑过安装、原地升级与卸载 smoke。
         </p>
+        <ul class="av-check-list">
+          <li>YubiKey 离线签名 <code>SHA256SUMS</code>，公钥指纹公开记录</li>
+          <li>SBOM（SPDX JSON）与 CI 构建输入摘要随包发布</li>
+          <li>六个二进制加官方插件源自包含安装布局</li>
+          <li><code>uninstall.sh</code> 按 manifest 精确卸载，保留用户配置</li>
+        </ul>
         <div class="av-actions">
-          <a class="av-btn" href="/install">安装与构建</a>
-          <a class="av-btn" href="/releases">版本状态</a>
-          <a class="av-btn" href="/plugins">插件状态</a>
+          <a class="av-btn av-btn-primary" href="/install">安装 v{SITE.version}</a>
+          <a class="av-btn" href={SITE.releaseUrl} target="_blank" rel="noopener">GitHub Release ↗</a>
         </div>
       </div>
-      <ul class="av-list">
-        <li><small>现在</small><span>选择优先内核、PieceTable、多选、撤销、快照 <em>· 已落地</em></span></li>
-        <li><small>现在</small><span>会话抽取、命令面板、通知、LSP、文件树监听 <em>· 0.5.0</em></span></li>
-        <li><small>现在</small><span>插件 API v1 冻结；HostSession 编辑器 RPC 代理接通 <em>· 0.6.0</em></span></li>
-        <li><small>现在</small><span>模块契约、Git、工作区索引、兼容性门禁 <em>· 0.7.1–0.7.3</em></span></li>
-        <li><small>现在</small><span>桌面 URL 打开模块与 LaTeX 提供者/高亮 <em>· 0.7.4</em></span></li>
-        <li><small>下一步</small><span>更多可选模块与 0.8 发布规划 <em>· 进行中</em></span></li>
-        <li><small>之后</small><span>插件索引、发布签名/来源证明、市场界面 <em>· 0.8+</em></span></li>
-      </ul>
+
+      <div>
+        <p class="av-eyebrow">03 / Release Cadence</p>
+        <h2 style="margin-bottom:1.6rem">发布节奏与定位。</h2>
+        <ul class="av-timeline">
+          {RELEASES.map((release) => (
+            <li class="av-tl-item">
+              <span class="av-tl-ver">{release.version}</span>
+              <div class="av-tl-body">
+                <strong>{release.label}</strong>
+                <p>{release.detail}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div class="av-actions">
+          <a class="av-btn" href="/releases">完整版本状态</a>
+          <a class="av-btn" href="/plugins">插件边界</a>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="av-section" id="faq">
+  <section class="av-section av-section-alt" id="faq">
     <div class="av-wrap">
       <div class="av-section-head">
         <div>
-          <p class="av-eyebrow">04 · 常见问题</p>
-          <h2>先回答<br />最常问的四个。</h2>
+          <p class="av-eyebrow">04 / FAQ</p>
+          <h2>四个常见问题的<br />直接回答。</h2>
         </div>
-        <p>更完整的版本、限制和插件状态在独立页面；这里只给出不绕弯的答案。</p>
+        <p>版本细节、限制与插件信任链分别在独立页面展开，不把路线图写成已交付。</p>
       </div>
       <div class="av-faq">
         <details>
-          <summary>Anvil 现在能用吗？</summary>
+          <summary>Anvil 现在可以下载安装使用吗？</summary>
           <p>
-            可以从源码构建，并在 Linux 上编辑、保存、搜索、使用 LSP 和文件树。
-            仍是 pre-alpha：没有官方二进制，接口可能变化。先看
-            <a href="/install">安装</a> 和 <a href="/releases">版本状态</a>。
+            可以。v0.8.0 已提供官方签名 Linux x86_64 tarball，也可从源码构建。它已是可用的日常编辑内核，但仍处于 0.x 阶段，跨版本设置与命令可能调整；升级前先读
+            <a href="/releases">版本状态</a> 和 <code>CHANGELOG.md</code>。
           </p>
         </details>
         <details>
-          <summary>它和 Vim / Helix 有什么区别？</summary>
+          <summary>它和 Vim / Neovim / Helix 是什么关系？</summary>
           <p>
-            它不是 Vim/Neovim 的兼容实现，也不是 Helix 的配置兼容层。Anvil 的
-            核心边界是选择优先内核、按会话隔离的 Go 策略网关，以及独立运行的
-            Luau 插件宿主；目标不是替代现有编辑器。
+            完全独立的 Rust 内核，不实现 Vimscript 或 Neovim 配置兼容层，也不复刻 Helix 键位。核心机制是“光标即空选择”的选择优先模型，加上进程与权限分离的多语言架构。
           </p>
         </details>
         <details>
-          <summary>为什么没有插件市场？</summary>
+          <summary>为什么还没有插件商店？</summary>
           <p>
-            当前只支持本地包安装和显式启用。签名索引、同意、撤销和来源证明
-            尚未完成，所以不做商店。当前支持范围见 <a href="/plugins">插件状态</a>。
+            当前只支持本地包安装与显式启用。面向公网的插件平台扩展和商店 UI 在现阶段属于非目标；在签名索引、权限同意、撤销与来源证明闭环前不会上线商店。详见 <a href="/plugins">插件状态</a>。
           </p>
         </details>
         <details>
-          <summary>为什么必须从源码构建？</summary>
+          <summary>对 Linux 内核、终端和语言服务器有什么要求？</summary>
           <p>
-            还没有官方二进制或包管理器发布；签名、来源证明和安装布局的验证
-            尚未闭环。构建需要 Linux、Rust、Go 和合适的 Landlock 内核，步骤见
-            <a href="/install">安装</a>。
+            建议 Linux 5.13+（启用 Landlock）与 UTF-8 locale；插件宿主需要委派的 cgroup v2 根。Kitty、foot、WezTerm 等支持增强键盘协议的终端体验最完整。语言服务器需自行安装到 <code>PATH</code>。
           </p>
         </details>
       </div>
     </div>
   </section>
 
-  <section class="av-section" id="boundary">
-    <div class="av-wrap">
-      <div class="av-section-head">
-        <div>
-          <p class="av-eyebrow">05 · 边界</p>
-          <h2>没有稳定的 Rust ABI。<br />也不假装零信任。</h2>
-        </div>
-        <p>
-          发行版中编译进来的 Rust 代码属于可信内核代码。Luau 运行时插件
-          是不可信的；TS 运行时仍在计划中。PGO/BOLT 是可选发布步骤，
-          不属于接口。
-        </p>
+  <section class="av-cta-band">
+    <div class="av-wrap av-cta-inner">
+      <div>
+        <h2>在真实项目里跑一遍，再决定。</h2>
+        <p>下载签名 tarball，跑 <code>anvil doctor</code>，打开你的代码仓库。</p>
       </div>
       <div class="av-actions">
-        <a class="av-btn" href="https://github.com/GBLMX/Anvil/blob/main/docs/adr/0013-kernel-distribution-boundary.md" target="_blank" rel="noopener">内核边界 ADR ↗</a>
-        <a class="av-btn" href="https://github.com/GBLMX/Anvil/blob/main/SECURITY.md" target="_blank" rel="noopener">安全策略 ↗</a>
-        <a class="av-btn" href="https://github.com/GBLMX/Anvil/blob/main/GOVERNANCE.md" target="_blank" rel="noopener">治理说明 ↗</a>
+        <a class="av-btn av-btn-primary" href="/install">开始安装</a>
+        <a class="av-btn" href="/docs">浏览文档入口</a>
       </div>
     </div>
   </section>

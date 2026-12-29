@@ -13,7 +13,7 @@ interface Props {
 const { title, description = SITE.description, noindex = false } = Astro.props;
 const path = Astro.url.pathname;
 const canonical = new URL(path, SITE.url).href;
-const pageTitle = title === SITE.name ? title : `${title} · ${SITE.name}`;
+const pageTitle = title === SITE.name ? `${SITE.name} · 选择优先的终端编辑器内核` : `${title} · ${SITE.name}`;
 const icp = import.meta.env.PUBLIC_ICP ?? "";
 const software = {
   "@context": "https://schema.org",
@@ -35,7 +35,7 @@ const software = {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0b0f16" />
+    <meta name="theme-color" content="#0b0c0e" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta name="author" content="GBLMX" />
@@ -46,7 +46,7 @@ const software = {
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:locale" content="zh_CN" />
     <meta property="og:image" content={`${SITE.url}/assets/anvil-og.png`} />
-    <meta property="og:image:alt" content="Anvil 终端编辑器项目预览" />
+    <meta property="og:image:alt" content="Anvil — 选择优先的 Linux 终端编辑器，anvilkernel.com" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />

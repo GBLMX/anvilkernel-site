@@ -1,95 +1,114 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import CopyButton from "../../components/CopyButton.astro";
-import { SITE } from "../../data/site";
+import { repoDoc, SITE } from "../../data/site";
 ---
 
 <BaseLayout
   title="文档"
-  description="Anvil 文档入口：快速开始、配置与键位、LSP、插件、架构和参考。"
+  description="Anvil 文档入口：快速开始、设置与键位、LSP 工具、插件信任模型、进程架构和 API 参考。"
 >
   <div class="av-wrap av-page">
+    <nav class="av-crumb" aria-label="面包屑"><a href="/">首页</a><span>/</span><span>文档</span></nav>
     <header class="av-page-hero">
-      <p class="av-eyebrow">文档 · {SITE.phase}</p>
-      <h1>先读边界，<br />再读命令。</h1>
+      <p class="av-eyebrow">Documentation · {SITE.phase}</p>
+      <h1>先理解边界，<br />再查命令。</h1>
       <p>
-        Anvil 仍处于 pre-alpha。这里提供入口和最短路径；完整设计记录、ADR 和
-        实现细节以仓库中的 Markdown 为准，不在站点复制第二份事实来源。
+        这里提供最短上手指南和经过核对的仓库文档索引。完整 ADR、规格与实现细节以仓库 <code>docs/src</code> 中的原文为唯一事实来源，不在站点维护第二份副本。
       </p>
       <div class="av-actions">
-        <a class="av-btn av-btn-primary" href="/install">安装与构建</a>
-        <a class="av-btn" href={SITE.repo} target="_blank" rel="noopener">打开仓库文档 ↗</a>
-        <a class="av-btn" href="/releases">文档对应 Anvil {SITE.version} · 版本状态</a>
+        <a class="av-btn av-btn-primary" href="/install">安装 v{SITE.version}</a>
+        <a class="av-btn" href={repoDoc("docs/src/index.md")} target="_blank" rel="noopener">仓库文档目录 ↗</a>
+        <a class="av-btn" href="/releases">对应版本 v{SITE.version}</a>
       </div>
     </header>
 
     <div class="av-page-grid">
       <article class="av-panel">
-        <h2>快速开始</h2>
-        <p>从源码构建，安装布局，运行 doctor，然后打开一个工作区。</p>
-        <div class="av-code-wrap">
-          <CopyButton target="docs-quickstart" label="复制命令" />
+        <p class="av-eyebrow">Quickstart</p>
+        <h2>安装后三分钟检查</h2>
+        <p>确认二进制与网关同目录、诊断沙箱与语言服务器，然后直接打开当前工作区。</p>
+        <div class="av-codeblock">
+          <div class="av-codebar">
+            <span class="av-codebar-title">shell</span>
+            <CopyButton target="docs-quickstart" label="复制命令" />
+          </div>
           <pre class="av-code" id="docs-quickstart">anvil --version
 anvil doctor --profile installed
 anvil --workspace "$PWD"</pre>
         </div>
-        <p><a href="/install">查看完整安装步骤 →</a></p>
+        <p><a href="/install">查看验签与安装全流程 →</a></p>
       </article>
 
       <article class="av-panel">
-        <h2>配置与键位</h2>
-        <p>设置来源、键位路由和 Space 前导键。不要同时维护两套键位约定。</p>
-        <ul class="av-link-list">
-          <li><a href="https://github.com/GBLMX/Anvil/blob/main/docs/settings-sources.md" target="_blank" rel="noopener">设置来源 <small>CLI、环境变量、项目设置和用户设置</small></a></li>
-          <li><a href="https://github.com/GBLMX/Anvil/blob/main/docs/keymap.md" target="_blank" rel="noopener">键位 <small>前缀、上下文和路由</small></a></li>
-        </ul>
-      </article>
-
-      <article class="av-panel">
-        <h2>LSP 与语言工具</h2>
-        <p>语言服务器不随 Anvil 分发。用只读命令检查当前机器。</p>
-        <div class="av-code-wrap">
-          <CopyButton target="docs-lsp" label="复制命令" />
+        <p class="av-eyebrow">Language Servers</p>
+        <h2>LSP 与语言工具自检</h2>
+        <p>Anvil 不捆绑语言服务器。先用只读命令查看本机识别了哪些 provider、还缺什么：</p>
+        <div class="av-codeblock">
+          <div class="av-codebar">
+            <span class="av-codebar-title">shell</span>
+            <CopyButton target="docs-lsp" label="复制命令" />
+          </div>
           <pre class="av-code" id="docs-lsp">anvil setup check
 anvil setup plan
-anvil setup apply</pre>
+anvil doctor --profile installed --json</pre>
         </div>
-        <p>解析顺序先看 <code>ANVIL_LSP_*</code>、项目 <code>[lsp.commands]</code>，再看用户工具目录和 <code>PATH</code>。</p>
+        <p>解析顺序遵循 <code>[lsp.profiles]</code>、用户级 <code>[lsp.commands]</code>、<code>[lsp.roots]</code>、工具目录与 <code>PATH</code>；项目设置不能写入可执行 <code>[lsp.commands]</code>。</p>
       </article>
 
       <article class="av-panel">
-        <h2>插件与信任</h2>
-        <p>当前只支持本地安装，市场未开放。先读威胁模型和沙箱能力，再安装任何插件。</p>
+        <h3>设置与键位</h3>
+        <p>分层设置合并、项目/用户边界和 Space 前导键约定。自定义前先读优先级。</p>
         <ul class="av-link-list">
-          <li><a href="/plugins">插件当前状态 <small>本地安装、未开放市场和信任边界</small></a></li>
-          <li><a href="https://github.com/GBLMX/Anvil/blob/main/docs/threat-model.md" target="_blank" rel="noopener">威胁模型 <small>网关、插件宿主与本地控制 socket</small></a></li>
+          <li><a href={repoDoc("docs/src/settings-sources.md")} target="_blank" rel="noopener">设置来源 <small>CLI、用户设置、local 层与 ANVIL_SETTINGS</small></a></li>
+          <li><a href={repoDoc("docs/src/keymap.md")} target="_blank" rel="noopener">键位参考 <small>模式、前缀、命令行 Ex 与能力门槛</small></a></li>
         </ul>
       </article>
 
       <article class="av-panel">
-        <h2>架构与边界</h2>
-        <p>编辑器、网关和插件宿主不是同一个信任域。</p>
+        <h3>诊断、工具目录与性能</h3>
+        <p>机器可读诊断与工具可用性判定，减少“截图里看着能跑”的误判。</p>
         <ul class="av-link-list">
-          <li><a href="https://github.com/GBLMX/Anvil/blob/main/docs/architecture.md" target="_blank" rel="noopener">架构 <small>进程、数据流和关键边界</small></a></li>
-          <li><a href="https://github.com/GBLMX/Anvil/blob/main/docs/adr/0013-kernel-distribution-boundary.md" target="_blank" rel="noopener">内核/发行版边界 ADR <small>哪些代码属于可信内核</small></a></li>
-          <li><a href="https://github.com/GBLMX/Anvil/blob/main/docs/module-compatibility.md" target="_blank" rel="noopener">模块兼容性 <small>契约范围和门禁</small></a></li>
+          <li><a href={repoDoc("docs/src/doctor.md")} target="_blank" rel="noopener">Doctor 检查 <small>退出码、JSON schema 与降级行为</small></a></li>
+          <li><a href={repoDoc("docs/src/tool-catalog.md")} target="_blank" rel="noopener">工具目录 <small>LSP、formatter、DAP 与测试工具契约</small></a></li>
+          <li><a href={repoDoc("docs/src/performance.md")} target="_blank" rel="noopener">性能门禁 <small>参考机基线与 perf-gates</small></a></li>
         </ul>
       </article>
 
       <article class="av-panel">
-        <h2>参考</h2>
-        <p>机器可读输出使用 schema 版本；脚本应解析 JSON，而不是抓取人类可读文本。</p>
+        <h3>架构与安全边界</h3>
+        <p>编辑器、Go 网关、exec-runner 与插件宿主各自处在不同信任域。</p>
         <ul class="av-link-list">
-          <li><a href="https://github.com/GBLMX/Anvil/blob/main/docs/api-surface.md" target="_blank" rel="noopener">API surface <small>Lua、JSON Schema、TypeScript 和命令</small></a></li>
-          <li><a href="https://github.com/GBLMX/Anvil/blob/main/docs/modules.md" target="_blank" rel="noopener">模块 <small>官方可选模块和组合方式</small></a></li>
-          <li><a href="https://github.com/GBLMX/Anvil/blob/main/docs/doctor.md" target="_blank" rel="noopener">Doctor 检查 <small>退出码、JSON 和降级行为</small></a></li>
+          <li><a href={repoDoc("docs/src/architecture.md")} target="_blank" rel="noopener">系统架构 <small>进程拓扑、数据流与关键边界</small></a></li>
+          <li><a href={repoDoc("docs/src/threat-model.md")} target="_blank" rel="noopener">威胁模型 <small>网关、插件宿主、控制 socket 与 LSP</small></a></li>
+          <li><a href={repoDoc("docs/src/adr/0013-kernel-distribution-boundary.md")} target="_blank" rel="noopener">内核 / 发行版边界 ADR ↗ <small>哪些代码属于可信内核</small></a></li>
+        </ul>
+      </article>
+
+      <article class="av-panel">
+        <h3>插件、模块与发行版</h3>
+        <p>本地插件包与编译期官方模块是两套机制：前者不可信、独立进程；后者编译进二进制、属于可信代码。</p>
+        <ul class="av-link-list">
+          <li><a href="/plugins">插件当前状态 <small>本地安装、信任模型与未开放市场原因</small></a></li>
+          <li><a href={repoDoc("docs/src/package-store.md")} target="_blank" rel="noopener">包存储说明 <small>安装、启用、禁用、升级与密钥</small></a></li>
+          <li><a href={repoDoc("docs/src/modules.md")} target="_blank" rel="noopener">官方模块 <small>编译特性与第三方发行版组合</small></a></li>
+        </ul>
+      </article>
+
+      <article class="av-panel">
+        <h3>API 与治理参考</h3>
+        <p>脚本与控制客户端应解析带 schema 版本的 JSON，不要抓取人类可读文本。</p>
+        <ul class="av-link-list">
+          <li><a href={repoDoc("docs/src/api-surface.md")} target="_blank" rel="noopener">API surface <small>Luau、JSON schema 与控制面清单</small></a></li>
+          <li><a href={repoDoc("docs/src/RELEASE.md")} target="_blank" rel="noopener">发布流程 <small>时间盒、离线签名、provenance 与回滚</small></a></li>
+          <li><a href={repoDoc("GOVERNANCE.md")} target="_blank" rel="noopener">项目治理 ↗ <small>BDFL 决策边界与贡献规则</small></a></li>
         </ul>
       </article>
     </div>
 
     <div class="av-note">
-      文档仍以仓库为准。若站点与仓库冲突，先修仓库，再从单一来源生成站点内容；
-      不要手工复制整份文档。
+      若站点摘要与仓库文档冲突，以仓库中对应版本的 Markdown 与 ADR 为准。发现死链或过时说明，欢迎在
+      <a href={`${SITE.repo}/issues`} target="_blank" rel="noopener">GitHub Issues ↗</a> 提交指正。
     </div>
   </div>
 </BaseLayout>

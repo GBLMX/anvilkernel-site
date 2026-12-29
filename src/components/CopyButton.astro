@@ -7,7 +7,7 @@ interface Props {
 const { target, label = "复制" } = Astro.props;
 ---
 
-<button class="av-copy" type="button" data-copy={target}>{label}</button>
+<button class="av-copy" type="button" data-copy={target} aria-label={label}>{label}</button>
 
 <script>
   document.querySelectorAll("[data-copy]").forEach((button) => {
@@ -27,7 +27,7 @@ const { target, label = "复制" } = Astro.props;
         const selection = window.getSelection();
         selection?.removeAllRanges();
         selection?.addRange(range);
-        button.textContent = "已选择，按 Ctrl+C";
+        button.textContent = "已选中，请按 Ctrl+C";
       }
 
       setTimeout(() => {

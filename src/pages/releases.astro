@@ -1,89 +1,109 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { RELEASES, SITE } from "../data/site";
+import { RELEASES, repoDoc, SITE } from "../data/site";
 ---
 
 <BaseLayout
   title="发布"
-  description="Anvil 版本状态：0.6.0 基线、Unreleased、可用性、破坏性变更和已知问题。"
+  description={`Anvil 版本状态：v${SITE.version} 官方签名发布、0.9.x 开发周期、1.0 目标、兼容性与已知限制。`}
 >
   <div class="av-wrap av-page">
+    <nav class="av-crumb" aria-label="面包屑"><a href="/">首页</a><span>/</span><span>发布</span></nav>
     <header class="av-page-hero">
-      <p class="av-eyebrow">发布 · {SITE.phase}</p>
-      <h1>版本冻结，<br />不是已发布。</h1>
+      <p class="av-eyebrow">Releases · Cadence</p>
+      <h1>已发布的是 0.8.0，<br />正在推进的是 0.9.x。</h1>
       <p>
-        当前公开基线是 {SITE.version}。0.7.x 的可选模块已经落地，但没有创建
-        Git tag 或 GitHub Release，也没有可下载的官方二进制。
+        Anvil 按 ADR-0080 发布节奏推进：0.x 系列标签不代表跨版本兼容承诺，公开 tag 与 GitHub Release 只在完整发布门槛通过后才创建。
       </p>
       <div class="av-badges">
-        <span class="av-badge">当前基线 {SITE.version}</span>
-        <span class="av-badge">源码构建优先</span>
-        <span class="av-badge">无官方二进制</span>
-        <span class="av-badge">Linux 优先</span>
+        <span class="av-badge av-badge-ok">最新发布 v{SITE.version}</span>
+        <span class="av-badge">离线 YubiKey 签名</span>
+        <span class="av-badge">SBOM + Provenance</span>
+        <span class="av-badge av-badge-warn">0.9.x timebox 至 2027-02-02</span>
+      </div>
+      <div class="av-actions">
+        <a class="av-btn av-btn-primary" href={SITE.releaseUrl} target="_blank" rel="noopener">GitHub Release v{SITE.version} ↗</a>
+        <a class="av-btn" href="/install">下载与验签安装</a>
       </div>
     </header>
 
     <div class="av-prose">
-      <h2>版本状态</h2>
-      <table class="av-table">
-        <thead>
-          <tr><th>版本</th><th>状态</th><th>说明</th></tr>
-        </thead>
-        <tbody>
-          {RELEASES.map((release) => (
-            <tr>
-              <td><strong>{release.version}</strong></td>
-              <td>{release.label}</td>
-              <td>{release.detail}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <h2>版本总览</h2>
+      <div class="av-table-wrap">
+        <table class="av-table">
+          <thead>
+            <tr><th>版本</th><th>状态</th><th>说明</th></tr>
+          </thead>
+          <tbody>
+            {RELEASES.map((release) => (
+              <tr>
+                <td><strong>{release.version}</strong></td>
+                <td>{release.label}</td>
+                <td>{release.detail}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
-      <h2>可用性</h2>
-      <ul>
-        <li><strong>源码：</strong>可用；从仓库按 <a href="/install">安装文档</a> 构建。</li>
-        <li><strong>官方二进制：</strong>尚未发布。不要从第三方站点下载冒充的 Anvil 安装包。</li>
-        <li><strong>包管理器：</strong>尚未发布任何发行版包。</li>
-        <li><strong>签名发布：</strong>尚未建立。签名、来源证明和回滚策略完成前不会打开 marketplace。</li>
-      </ul>
-
-      <h2>破坏性变更与兼容性</h2>
+      <h2>v0.8.0 发布物与信任链</h2>
       <p>
-        pre-alpha 阶段不承诺跨版本兼容。命令、设置键、插件 API 和发布布局都可能
-        在未另发大版本的情况下调整；以 <code>CHANGELOG.md</code> 和对应 ADR 为准。
+        v{SITE.version} 于 2026-12-08 发布，commit 为 <code>edf1a3c</code>。每个资产都可在 GitHub Release 页面直接下载：
+      </p>
+      <div class="av-table-wrap">
+        <table class="av-table">
+          <thead>
+            <tr><th>文件</th><th>用途</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>anvil-0.8.0-linux-x86_64.tar.gz</strong></td><td>完整安装布局：六个二进制、官方插件源、桌面入口与图标、安装/卸载脚本</td></tr>
+            <tr><td><strong>SHA256SUMS / SHA256SUMS.sig</strong></td><td>离线硬件密钥签发的 Ed25519 分离签名（openssl <code>pkeyutl</code> 可验）</td></tr>
+            <tr><td><strong>release.pub.pem</strong></td><td>校验签名用的发布公钥；SHA-256 指纹已记录在发布仪式文档中</td></tr>
+            <tr><td><strong>anvil-0.8.0.sbom.spdx.json</strong></td><td>SPDX 格式软件物料清单</td></tr>
+            <tr><td><strong>anvil-0.8.0-inputs.sha256</strong></td><td>CI 构建输入摘要，配合 GitHub attestation 追溯构建来源</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>逐步验证命令见 <a href="/install#verify">安装页的验签章节</a>。不要从非 GitHub 仓库或第三方镜像下载来路不明的同名安装包。</p>
+
+      <h2>0.9.x 周期正在推进的方向</h2>
+      <p>
+        以下方向属于当前开发周期，合并与发布状态以 <a href={repoDoc("CHANGELOG.md")} target="_blank" rel="noopener">CHANGELOG</a> 与
+        <a href={repoDoc("docs/src/plans/active/0.9.x-plan.md")} target="_blank" rel="noopener">0.9.x 计划</a> 为准，不等同于 v{SITE.version} 已包含：
       </p>
       <ul>
-        <li>插件 API v1 已冻结，但仅覆盖当前文档化面；不要假设未文档化行为稳定。</li>
-        <li>模块契约仍在抽取；第三方发行版不应依赖标准版内部模块顺序。</li>
-        <li>发布布局可能变化；<code>anvil</code> 仍要求伴随程序在同一目录。</li>
+        <li><strong>编辑器与 LSP 闭环：</strong>能力门控 LSP 动作、行号与 LSP 折叠持久化、buffer 级高亮开关，以及开发线中的 organize-imports、选区扩缩与类型层级增强。</li>
+        <li><strong>调试深度：</strong>单会话交互 DAP 主循环、条件断点、步进控制、Console 输出和确定性的进程组清理。</li>
+        <li><strong>任务与本地 Git：</strong>命名任务目录、任务/测试重跑，以及 argv 安全的 commit、log、分支与 stash 工作流。</li>
+        <li><strong>视觉与工具目录：</strong>色板优先视觉面、16 色 / <code>NO_COLOR</code> / <code>TERM=dumb</code> 降级 profile、统一工具目录和更严格的 doctor 报告。</li>
+      </ul>
+
+      <h2>兼容性与非目标</h2>
+      <p>
+        在 1.0 之前，跨版本设置键、Ex 命令和插件 API 可能调整；插件 API v1 文档化范围已冻结，但未文档化内部行为不在承诺内。
+        以下属于明确非目标，不会因为发布临近而插队：
+      </p>
+      <ul>
+        <li>面向公网的插件市场 UI 与插件平台扩展（见 <a href="/plugins">插件说明</a>）。</li>
+        <li>GUI 前端、Windows/macOS v1 首发支持（ADR-0089 明确非目标）。</li>
+        <li>未经单独产品决策 ADR 的远程工作区能力。</li>
+        <li>为架构重写而重写：ADR-0074 的状态抽取切片要求行为保持等价。</li>
       </ul>
 
       <h2>已知限制</h2>
       <ul>
-        <li>仅优先支持 Linux；macOS 和 Windows 不是当前验收目标。</li>
-        <li>插件市场不可用；只支持本地安装，且没有 signed index、consent、revocation 或 provenance。</li>
-        <li>插件宿主需要委派的 cgroup v2 根，缺少时启动失败并关闭。</li>
-        <li>语言服务器不随发行版分发；需要自行安装并确保在 <code>PATH</code> 上。</li>
-        <li>性能基线来自单一参考机器和临时 17 核服务器；发布机器仍需 rebaseline。</li>
-        <li><code>scripts/ctl-smoke.sh</code> 的 <code>git-diff</code> 路径可能因本地网关策略返回
-          <code>gateway error -32002: policy denied</code>；这是环境/策略问题，不是已通过的证据。</li>
-      </ul>
-
-      <h2>发布前门槛</h2>
-      <p>以下条件全部满足前，不应创建 tag 或对外宣称稳定：</p>
-      <ul>
-        <li>发布 runner 通过全量测试和真实 TUI smoke。</li>
-        <li>性能基线在计划发布机器上重建。</li>
-        <li>签名、来源证明、插件索引和撤销路径可审计。</li>
-        <li>安装、升级、卸载和 404/站点部署 smoke 通过。</li>
+        <li><strong>平台：</strong>优先且仅验收 Linux；v0.8.0 预编译 tarball 只提供 Linux x86_64。</li>
+        <li><strong>语言服务器与调试适配器：</strong>不随发行版打包，需要用户自行安装并保证在 <code>PATH</code> 上。</li>
+        <li><strong>沙箱前置条件：</strong>插件宿主需要委派的 cgroup v2 根；受限命令依赖内核 Landlock（建议 5.13+，更多权限位需要更高 ABI）。</li>
+        <li><strong>插件生态：</strong>仅支持本地包安装与受控 bundled 导入，无公开商店。</li>
+        <li><strong>性能结论：</strong>性能门禁基于参考机测试；非参考机跑分不替代参考基线结论。完整限制见 <a href={repoDoc("docs/src/known-issues.md")} target="_blank" rel="noopener">known-issues.md ↗</a> 与 <a href={repoDoc("docs/src/performance.md")} target="_blank" rel="noopener">performance.md ↗</a>。</li>
       </ul>
 
       <h2>继续阅读</h2>
       <ul class="av-link-list">
-        <li><a href="https://github.com/GBLMX/Anvil/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG <small>已落地变更与 Unreleased</small></a></li>
-        <li><a href="https://github.com/GBLMX/Anvil/blob/main/ROADMAP.md" target="_blank" rel="noopener">Roadmap <small>版本边界和未完成项</small></a></li>
-        <li><a href="https://github.com/GBLMX/Anvil/blob/main/docs/known-issues.md" target="_blank" rel="noopener">Known issues <small>已知问题和限制</small></a></li>
+        <li><a href={repoDoc("CHANGELOG.md")} target="_blank" rel="noopener">CHANGELOG <small>各版本变更与 Unreleased</small></a></li>
+        <li><a href={repoDoc("docs/src/ROADMAP.md")} target="_blank" rel="noopener">Roadmap 与成熟度记分卡 <small>1.0 M/U 目标与逐域证据</small></a></li>
+        <li><a href={repoDoc("docs/src/RELEASE.md")} target="_blank" rel="noopener">发布流程规范 <small>签名、provenance、hotfix 与撤回策略</small></a></li>
       </ul>
     </div>
   </div>

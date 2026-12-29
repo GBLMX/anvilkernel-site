@@ -2,12 +2,14 @@ export const SITE = {
   name: "Anvil",
   url: "https://anvilkernel.com",
   repo: "https://github.com/GBLMX/Anvil",
-  version: "0.6.0",
-  phase: "Pre-alpha",
-  status: "源码构建优先 · Linux 优先 · 插件市场未开放",
-  versionLabel: "0.6.0 基线 · 0.7.x 模块已落地",
+  releaseUrl: "https://github.com/GBLMX/Anvil/releases/tag/v0.8.0",
+  releaseBase: "https://github.com/GBLMX/Anvil/releases/download/v0.8.0",
+  version: "0.8.0",
+  phase: "0.9.x 开发周期",
+  status: "v0.8.0 已发布 · Linux x86_64 签名构建",
+  versionLabel: "v0.8.0 已发布 · 0.9.x 周期进行中",
   description:
-    "Anvil 是 Linux 优先的终端编辑器：选择优先的 Rust 内核、按会话隔离的 Go 策略网关，以及独立插件宿主。",
+    "Anvil 是 Linux 优先的终端编辑器：选择优先的 Rust 内核、按会话隔离的 Go 策略网关，以及能力受限的沙箱插件宿主。",
 };
 
 export const NAV = [
@@ -18,19 +20,28 @@ export const NAV = [
   { href: "/#architecture", label: "架构" },
 ];
 
+export const repoDoc = (path: string) => `${SITE.repo}/blob/main/${path}`;
+
 export const RELEASES = [
   {
-    version: "0.6.0",
-    label: "内部打磨基线",
+    version: "0.8.0",
+    label: "当前公开版本 · 2026-12-08",
     state: "current",
     detail:
-      "选择优先内核、会话抽取、P0/P1 功能、多根路由和可选 0.7.x 模块已落地；版本仍处于冻结状态。",
+      "首个带离线硬件密钥签名、SBOM 与 GitHub 构建来源证明的正式发布：Linux x86_64 tarball 与六个伴随二进制齐全，生命周期安装/升级/卸载 smoke 已验证。",
   },
   {
-    version: "Unreleased",
-    label: "下一公开版本尚未选定",
-    state: "unreleased",
+    version: "0.9.x",
+    label: "活跃开发周期 · timebox 至 2027-02-02",
+    state: "cycle",
     detail:
-      "当前工作继续积累在 CHANGELOG 的 Unreleased 下。性能基线、发布签名和 marketplace 信任链完成前不会创建 tag。",
+      "编辑器与工具链切片正在推进：LSP 日常闭环增强、单会话交互调试（DAP）、命名任务与本地 Git 工作流、色板优先视觉面与工具目录。在发布门槛通过前不提前创建 0.9.0 tag。",
+  },
+  {
+    version: "1.0",
+    label: "目标：Linux 日常主力版",
+    state: "planned",
+    detail:
+      "按 ADR-0089 的 M/U 成熟度记分卡验收：编辑核心、LSP 主路径、Git 与性能达到目标等级；不承诺具体日期，也不追逐 GUI 或功能数量 parity。",
   },
 ];

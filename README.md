@@ -42,6 +42,13 @@ the filing link. A local `.env` or
 The GitHub deploy workflow requires the same value in the `PUBLIC_ICP`
 repository secret and refuses to deploy without it.
 
+Visual identity: dark carbon surfaces, hairline borders, and a single forged-copper
+accent (`#d9824b`). Fonts are self-hosted WOFF2 subsets under
+`public/assets/fonts/` (Fira Code 400/500/600 and Open Sans 600; SIL Open Font
+License texts live beside them). `anvil-icon.svg` is the source of the geometric
+anvil mark; `anvil-icon.png` (256x256) and `anvil-og.png` (1200x630) are rendered
+from it so `og:image` and favicons stay consistent.
+
 Output is `dist/`. Pushing to `main` runs
 `.github/workflows/build.yml`. Required repository secrets are
 `PUBLIC_ICP`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, `DEPLOY_HOST`, and

@@ -4,16 +4,16 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
 <BaseLayout title="页面不存在" description="请求的页面不存在。" noindex>
   <div class="av-wrap av-page">
-    <header class="av-page-hero">
+    <div class="av-404-box">
+      <div class="av-404-code">E: path not found · exit 404</div>
       <p class="av-eyebrow">404 · Not found</p>
-      <h1>这条路径<br />没有落地。</h1>
-      <p>页面可能已移动，或链接写错了。安装、文档和版本状态仍然可用。</p>
+      <h1 style="font-family:var(--av-display);font-size:2.6rem;letter-spacing:-0.035em;margin:0 0 1rem">这条路径<br />不在缓冲区里。</h1>
+      <p style="color:var(--av-dim);line-height:1.8;margin:0">链接可能已移动，或地址输入有误。安装、文档和发布页面仍然可用。</p>
       <div class="av-actions">
-        <a class="av-btn av-btn-primary" href="/install">安装</a>
+        <a class="av-btn av-btn-primary" href="/">返回首页</a>
+        <a class="av-btn" href="/install">安装</a>
         <a class="av-btn" href="/docs">文档</a>
-        <a class="av-btn" href="/releases">发布</a>
-        <a class="av-btn" href="/">返回首页</a>
       </div>
-    </header>
+    </div>
   </div>
 </BaseLayout>
