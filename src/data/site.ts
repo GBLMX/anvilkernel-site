@@ -35,7 +35,7 @@ export const RELEASES = [
     label: "活跃开发周期 · timebox 至 2027-02-02",
     state: "cycle",
     detail:
-      "编辑器与工具链切片正在推进：LSP 日常闭环增强、单会话交互调试（DAP）、命名任务与本地 Git 工作流、色板优先视觉面与工具目录。在发布门槛通过前不提前创建 0.9.0 tag。",
+      "ADR-0102 LSP 日常闭环、ADR-0103 单会话交互调试（DAP）与 ADR-0104 命名任务/本地 Git 工作流已合入主线（Unreleased），色板视觉面与工具目录已落地。在 timebox 与发布门槛通过前不创建 0.9.0 tag。",
   },
   {
     version: "1.0",

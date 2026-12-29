@@ -66,15 +66,15 @@ import { RELEASES, repoDoc, SITE } from "../data/site";
       </div>
       <p>逐步验证命令见 <a href="/install#verify">安装页的验签章节</a>。不要从非 GitHub 仓库或第三方镜像下载来路不明的同名安装包。</p>
 
-      <h2>0.9.x 周期正在推进的方向</h2>
+      <h2>0.9.x 周期已合入主线的切片</h2>
       <p>
-        以下方向属于当前开发周期，合并与发布状态以 <a href={repoDoc("CHANGELOG.md")} target="_blank" rel="noopener">CHANGELOG</a> 与
-        <a href={repoDoc("docs/src/plans/active/0.9.x-plan.md")} target="_blank" rel="noopener">0.9.x 计划</a> 为准，不等同于 v{SITE.version} 已包含：
+        以下切片已合入 GitHub <code>main</code>（Unreleased），源码构建主线即可获得；但仍<strong>不等同于 v{SITE.version} 已包含</strong>，发布状态以 <a href={repoDoc("CHANGELOG.md")} target="_blank" rel="noopener">CHANGELOG</a> 与
+        <a href={repoDoc("docs/src/plans/active/0.9.x-plan.md")} target="_blank" rel="noopener">0.9.x 计划</a> 为准：
       </p>
       <ul>
-        <li><strong>编辑器与 LSP 闭环：</strong>能力门控 LSP 动作、行号与 LSP 折叠持久化、buffer 级高亮开关，以及开发线中的 organize-imports、选区扩缩与类型层级增强。</li>
-        <li><strong>调试深度：</strong>单会话交互 DAP 主循环、条件断点、步进控制、Console 输出和确定性的进程组清理。</li>
-        <li><strong>任务与本地 Git：</strong>命名任务目录、任务/测试重跑，以及 argv 安全的 commit、log、分支与 stash 工作流。</li>
+        <li><strong>编辑器与 LSP 闭环（<a href={repoDoc("docs/src/adr/0102-lsp-daily-ide-closure.md")} target="_blank" rel="noopener">ADR-0102</a>）：</strong>能力门控 LSP 动作、行号与 LSP 折叠持久化、buffer 级高亮开关，以及 codeAction/codeLens resolve、organize-imports、fix-all、prepareRename、选区扩缩与类型层级。</li>
+        <li><strong>调试深度（<a href={repoDoc("docs/src/adr/0103-interactive-dap-session-loop.md")} target="_blank" rel="noopener">ADR-0103</a>）：</strong>单会话交互 DAP 主循环、条件断点、步进/暂停/重启、Console 输出、lldb-dap 集成测试和确定性的进程组清理；多会话与 REPL 仍留后续。</li>
+        <li><strong>任务与本地 Git（<a href={repoDoc("docs/src/adr/0104-run-test-catalog-and-git-workflows.md")} target="_blank" rel="noopener">ADR-0104</a>）：</strong>Cargo 项目 run/test 配置与用户命名任务目录、任务/测试重跑，以及 argv 安全且受 execpolicy 白名单约束的 commit、log、分支与 stash 工作流。</li>
         <li><strong>视觉与工具目录：</strong>色板优先视觉面、16 色 / <code>NO_COLOR</code> / <code>TERM=dumb</code> 降级 profile、统一工具目录和更严格的 doctor 报告。</li>
       </ul>
 
